@@ -1,5 +1,7 @@
 name: PVPresentation
 on:
+  push:
+    tags: ['*.*.*']
   workflow_dispatch:
   pull_request:
 permissions:
@@ -9,4 +11,11 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - run: swift test --no-parallel
+      - run: PV_BUILD_FROM_SOURCE=1 swift test --no-parallel
+      - name: Verify published binary downloads
+        run: |
+          for _ in {1..10}; do
+            swift package resolve && exit 0
+            sleep 15
+          done
+          exit 1
