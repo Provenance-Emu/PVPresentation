@@ -11,14 +11,18 @@ let package = Package(
     products: [
         .library(name: "PVInterfaceStyles", type: building ? .dynamic : nil, targets: ["PVInterfaceStyles"]),
         .library(name: "PVControllerFocus", type: building ? .dynamic : nil, targets: ["PVControllerFocus"]),
-        .library(name: "PVLoadingViews", type: building ? .dynamic : nil, targets: ["PVLoadingViews"])
+        .library(name: "PVLoadingViews", type: building ? .dynamic : nil, targets: ["PVLoadingViews"]),
+        .library(name: "PVProgressHUD", type: building ? .dynamic : nil, targets: ["PVProgressHUD"])
     ],
     targets: source ? [
         .target(name: "PVInterfaceStyles"),
         .target(name: "PVControllerFocus"),
         .target(name: "PVLoadingViews"),
-        .testTarget(name: "PVPresentationTests", dependencies: ["PVInterfaceStyles", "PVControllerFocus"])
+        .target(name: "PVProgressHUD"),
+        .testTarget(name: "PVPresentationTests", dependencies: ["PVInterfaceStyles", "PVControllerFocus", "PVProgressHUD"])
     ] : [
+        // No XCFramework has been published for PVProgressHUD yet, so it builds from source.
+        .target(name: "PVProgressHUD"),
         .binaryTarget(
             name: "PVControllerFocus",
             url: "https://github.com/Provenance-Emu/PVPresentation/releases/download/1.0.0/PVControllerFocus.xcframework.zip",
