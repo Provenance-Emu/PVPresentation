@@ -111,18 +111,18 @@ public final class ProgressHUDPresenter {
         return presenter
     }
 
-    /// Fades the HUD out and removes it. Safe to call more than once.
+    /// Fades the HUD out and removes it. Safe to call more than once, and the handle may be released straight after.
     public func hide(animated: Bool = true, afterDelay delay: TimeInterval = 0) {
         guard hideTask == nil, overlay != nil else { return }
         if !animated, delay <= 0 {
             detach()
             return
         }
-        hideTask = Task { [weak self] in
+        // The task keeps the presenter alive until the overlay is gone, so a caller may drop its handle after `hide`.
+        hideTask = Task {
             if delay > 0 {
                 try? await Task.sleep(for: .seconds(delay))
             }
-            guard let self else { return }
             if animated {
                 withAnimation(.easeInOut(duration: ProgressHUDMetrics.fadeDuration)) { self.model.isVisible = false }
                 try? await Task.sleep(for: .seconds(ProgressHUDMetrics.fadeDuration))

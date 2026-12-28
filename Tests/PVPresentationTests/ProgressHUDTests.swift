@@ -71,6 +71,20 @@ import AppKit
     #expect(host.subviews.isEmpty)
 }
 
+@Test @MainActor func hudStillLeavesAfterItsHandleIsReleased() async throws {
+    let host = ProgressHUDHostView(frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+    weak var released: ProgressHUDPresenter?
+    do {
+        let hud = ProgressHUDPresenter.show(in: host, animated: false)
+        released = hud
+        hud.hide(animated: true, afterDelay: 0.05)
+    }
+    #expect(host.subviews.count == 1)
+    try await Task.sleep(for: .seconds(0.6))
+    #expect(host.subviews.isEmpty)
+    #expect(released == nil)
+}
+
 @MainActor private final class FakeThemeEngine {
     var accent = Color.orange
 }
